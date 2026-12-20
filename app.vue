@@ -14,6 +14,8 @@ import {
   LayoutGrid,
   Check,
   Palette,
+  Share2,
+  Download,
 } from 'lucide-vue-next'
 import { remaining, formatDate, type CountdownEvent } from '~/types/event'
 import {
@@ -64,6 +66,50 @@ const {
   saveCategory,
   categoryFor,
 } = useCategories()
+const transferOpen = ref(false)
+const sharingEvent = ref<CountdownEvent>()
+const incomingLink = ref('')
+function shareEvent(event: CountdownEvent) {
+  sharingEvent.value = event
+  incomingLink.value = ''
+  transferOpen.value = true
+}
+function openImport() {
+  sharingEvent.value = undefined
+  incomingLink.value = ''
+  transferOpen.value = true
+}
+function receiveLink() {
+  if (loading.value || categoriesLoading.value) return
+  if (!new URLSearchParams(window.location.hash.slice(1)).has('evento')) return
+  sharingEvent.value = undefined
+  incomingLink.value = window.location.href
+  transferOpen.value = true
+}
+function closeTransfer() {
+  transferOpen.value = false
+  if (incomingLink.value && window.location.href === incomingLink.value) {
+    history.replaceState(
+      history.state,
+      '',
+      window.location.pathname + window.location.search,
+    )
+  }
+  incomingLink.value = ''
+}
+function importedEvent() {
+  closeTransfer()
+  resetFilters()
+  notify('El momento compartido está guardado')
+}
+onMounted(() => {
+  receiveLink()
+  window.addEventListener('hashchange', receiveLink)
+})
+watch([loading, categoriesLoading], () => {
+  if (import.meta.client) receiveLink()
+})
+onUnmounted(() => window.removeEventListener('hashchange', receiveLink))
 const categoriesOpen = ref(false)
 const tab = ref('upcoming')
 const search = ref('')
@@ -194,6 +240,7 @@ onUnmounted(() => clearTimeout(toastTimer))
         <div class="local-badge"><span />Tu pequeño espacio personal</div>
       </header>
       <main>
+        <InstallBanner />
         <section class="intro">
           <div>
             <div class="eyebrow intro-eyebrow">
@@ -216,6 +263,13 @@ onUnmounted(() => clearTimeout(toastTimer))
             </p>
           </div>
           <div class="intro-actions">
+            <button
+              class="appearance-trigger secondary"
+              :disabled="loading || categoriesLoading"
+              @click="openImport"
+            >
+              <Download :size="17" />Importar evento
+            </button>
             <button
               class="primary"
               :disabled="loading || categoriesLoading"
@@ -277,6 +331,13 @@ onUnmounted(() => clearTimeout(toastTimer))
             <button class="hero-link" @click="open(featured)">
               {{ featured ? 'Ver mi momento' : 'Crear un evento'
               }}<ArrowUpRight :size="16" />
+            </button>
+            <button
+              v-if="featured"
+              class="text-button featured-share"
+              @click="shareEvent(featured)"
+            >
+              <Share2 :size="16" />Compartir el próximo momento
             </button>
           </div>
           <div v-if="featured" class="hero-countdown">
@@ -411,6 +472,7 @@ onUnmounted(() => clearTimeout(toastTimer))
               :now="now"
               @favorite="toggleFavorite"
               @edit="open"
+              @share="shareEvent"
               @delete="deleting = $event" /><button
               v-if="!search && category === 'all' && tab === 'upcoming'"
               key="new"
@@ -460,6 +522,19 @@ onUnmounted(() => clearTimeout(toastTimer))
           >Hecho para vivir con un poquito más de ilusión <Heart :size="13"
         /></span>
       </footer>
+      <EventTransfer
+        v-if="transferOpen"
+        :event="sharingEvent"
+        :category="
+          sharingEvent ? categoryFor(sharingEvent.category) : undefined
+        "
+        :categories="categories"
+        :events="events"
+        :initial-link="incomingLink"
+        :save-event="save"
+        @close="closeTransfer"
+        @imported="importedEvent"
+      />
       <AppearanceMenu
         v-if="appearanceOpen"
         :value="savedAppearance"

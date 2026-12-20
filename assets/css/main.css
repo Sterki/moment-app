@@ -2754,3 +2754,130 @@ button:disabled {
 .app-surface:not([data-appearance='original']) a:focus-visible {
   outline-color: var(--theme-accent);
 }
+
+/* Sharing and installation use the current appearance palette. */
+.transfer-modal > p,
+.transfer-modal li {
+  color: var(--muted-ink);
+  font-size: 14px;
+  line-height: 1.6;
+}
+.transfer-modal li + li {
+  margin-top: 10px;
+}
+.transfer-preview {
+  margin-block: 18px;
+  padding: 16px;
+  border: 1px solid var(--theme-border, var(--border));
+  border-radius: 12px;
+  background: var(--theme-card-end, var(--surface));
+  overflow-wrap: anywhere;
+}
+.transfer-preview h3 {
+  margin: 0 0 8px;
+}
+.transfer-preview p {
+  font-size: 14px;
+  line-height: 1.5;
+}
+.transfer-note {
+  white-space: pre-wrap;
+}
+.transfer-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-block: 18px;
+}
+.modal .transfer-field {
+  display: grid;
+  gap: 8px;
+  margin-block: 16px;
+}
+.transfer-field textarea {
+  width: 100%;
+  overflow-wrap: anywhere;
+}
+.transfer-field select {
+  width: 100%;
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--theme-panel, var(--surface));
+  color: inherit;
+  font-size: 16px;
+}
+.modal .transfer-checkbox {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.modal .transfer-checkbox input {
+  width: 20px;
+  height: 20px;
+  flex: 0 0 20px;
+  padding: 0;
+}
+.transfer-modal .transfer-error {
+  color: #b7473d;
+}
+.theme-dark .transfer-modal .transfer-error {
+  color: #ffb4ab;
+}
+.featured-share {
+  margin-top: 8px;
+  gap: 6px;
+}
+.install-banner {
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr) auto 44px;
+  align-items: center;
+  gap: 8px;
+  margin-top: 16px;
+  padding: 6px 4px 6px 12px;
+  border: 1px solid var(--theme-border, var(--border));
+  border-radius: 14px;
+  background: var(--theme-panel, var(--surface));
+}
+.install-mark {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 34px;
+  border-radius: 9px;
+  color: var(--theme-accent, #637350);
+  background: var(--theme-card-end, #e8edde);
+}
+.install-banner strong {
+  font-size: 12px;
+  font-weight: 550;
+  line-height: 1.4;
+}
+.install-action {
+  border: 0;
+  border-radius: 8px;
+  min-height: 44px;
+  padding: 0 10px;
+  font-size: 12px;
+  font-weight: 650;
+  background: transparent;
+  color: var(--theme-accent, #637350);
+}
+.install-banner .install-dismiss {
+  width: 44px;
+  height: 44px;
+  color: var(--muted-ink);
+}
+@media (max-width: 800px) {
+  .transfer-modal {
+    padding: 20px;
+  }
+  .transfer-actions > button {
+    flex: 1;
+  }
+  .card-bottom {
+    flex-wrap: wrap;
+    row-gap: 8px;
+  }
+}

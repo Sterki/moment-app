@@ -88,3 +88,22 @@ La prueba del navegador utiliza un perfil temporal de Chrome para comprobar vist
 La comprobación opcional `node tests/appearance-webkit.mjs` usa el mismo entorno Playwright/WebKit descrito antes y prueba estos flujos en una configuración de iPhone, incluido que Enter al buscar emojis no guarde accidentalmente la categoría.
 
 Las animaciones de apariencia usan tres luces amplias en movimiento o doce destellos geométricos de 8–16 px con un halo suave. No emplean emojis decorativos ni desenfoques animados y se desactivan con Reducir movimiento.
+
+## Compartir eventos e instalación
+
+Cada tarjeta y el destacado permiten compartir un enlace mediante el menú nativo del dispositivo, o copiarlo. El enlace contiene una copia del título, fecha absoluta y nombre de categoría en el fragmento `#evento`; la nota se excluye salvo que se marque explícitamente. No se envía a una base de datos del servidor. Los datos están codificados, no cifrados: cualquier persona que reciba el enlace puede leerlos. No hay sincronización de cambios posteriores.
+
+Al abrir el enlace se muestra una vista previa y se solicita confirmación antes de escribir en IndexedDB. «Importar evento» también permite pegar el enlace manualmente. Se elige una categoría existente del destinatario, se genera un identificador nuevo y se rechazan enlaces de otros orígenes, formatos incompatibles y cargas excesivas. Un evento con el mismo título y fecha se considera ya importado. Los fallos de guardado mantienen la ventana abierta.
+
+El banner móvil ofrece instalación cuando el navegador proporciona `beforeinstallprompt`; en iPhone muestra instrucciones para Safari. Se oculta en modo standalone y permite posponer la invitación siete días. No instala automáticamente. En iOS, Safari y la app de inicio tienen almacenamiento separado: para importar dentro de una app instalada, hay que abrir su icono y pegar el enlace en «Importar evento». El manifest conserva su identidad y URL inicial.
+
+Pruebas, sin añadir dependencias de producción:
+
+```sh
+node --experimental-strip-types --test tests/shared-event.test.mjs
+npm run generate
+# Usar una instalación de Playwright ya disponible; Chrome debe estar instalado.
+PLAYWRIGHT_MODULE=/ruta/a/playwright/index.mjs node tests/sharing-browser.mjs
+```
+
+La prueba usa perfiles temporales separados, comprueba envío (API simulada), copia, importación, reinicio completo, duplicados, enlaces inválidos, instrucciones y descarte del banner, y ancho de 320 px. Admite `CHROME_EXECUTABLE` y opcionalmente `BROWSER=webkit`/`WEBKIT_EXECUTABLE` si WebKit ya está disponible. La instalación real y el menú de compartir de iOS requieren comprobación en un iPhone físico; la emulación no instala la app.

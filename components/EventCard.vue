@@ -5,6 +5,7 @@ import {
   CalendarDays,
   Pencil,
   Trash2,
+  Share2,
 } from 'lucide-vue-next'
 import { remaining, formatDate, type CountdownEvent } from '~/types/event'
 import type { EventCategory } from '~/types/category'
@@ -18,6 +19,7 @@ defineEmits<{
   favorite: [id: string]
   edit: [event: CountdownEvent]
   delete: [event: CountdownEvent]
+  share: [event: CountdownEvent]
 }>()
 const countdown = computed(() => remaining(props.event.date, props.now))
 const finished = computed(
@@ -59,6 +61,14 @@ const finished = computed(
     <div class="card-bottom">
       <span>{{ event.note || 'Algo bonito está por venir.' }}</span>
       <div class="card-actions">
+        <button
+          class="icon-button"
+          :disabled="busy"
+          aria-label="Compartir evento"
+          @click="$emit('share', event)"
+        >
+          <Share2 :size="15" />
+        </button>
         <button
           class="icon-button"
           :disabled="busy"
